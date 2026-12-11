@@ -214,7 +214,8 @@ step loop, which vLLM does not expose to connectors.
 
 **Decision.** Ship the synchronous path, keep the async code disabled behind `PFKV_ASYNC`
 with the reason in the source, and record it here. The concurrency numbers above are all
-from the synchronous path (ADR-0033).
+from the synchronous path.
+
 ### Environment contention, measured
 
 Attempts to give vLLM a normal budget failed for a reason worth recording: the 16 GB
