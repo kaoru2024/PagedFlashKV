@@ -1,0 +1,28 @@
+# build trees (created by the CMake presets)
+build/
+build-*/
+cmake-build-*/
+# transient helper written by scripts/wsl_run.ps1
+.wsl_cmd*.sh
+# local scratch task scripts (never part of the deliverable)
+.dev/
+# benchmark output (benchmarks/results/ is archived on purpose)
+*.csv
+!benchmarks/results/*.csv
+/results/
+# generated models and TensorRT engine caches
+data/models/
+*.onnx
+*.engine
+# data stores produced by taktkv_ingest
+data/
+*.dat
+# editors / OS
+.vs/
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+# python bytecode from local runs
+__pycache__/
+*.pyc

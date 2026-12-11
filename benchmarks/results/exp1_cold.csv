@@ -1,0 +1,25 @@
+# TaktKV experiment 1: storage-path microbenchmark
+# One wide row per (mode, round); the row with round=all aggregates all measured rounds of that mode.
+# latency_us is per block: (completion_ts - accepted_submit_ts). submit_ts is taken just before
+# submit_read(), accepted_submit_ts just after it returns; if a completion beats the post-call read,
+# the sample is anchored at submit_ts (an upper bound) and counted in timestamp_races. Reads are
+# submitted in batches of qd and each batch is drained completely before the next one, so queueing
+# behind at most qd-1 earlier reads is part of the sample. Failed reads are counted, never retried.
+# Percentiles come from taktkv::timing::summarize_latencies(); P99.9 needs >= 100000 samples to be
+# meaningful, and the samples column makes it obvious when a run cannot support it.
+# cache_state: bypass = O_DIRECT, warm = buffered without controlled page-cache state, cold = buffered
+# after dropping /proc/sys/vm/drop_caches before every round. Modes run in the order direct then
+# buffered, so buffered is never warmed by an earlier buffered pass unless --mode buffered is used.
+# cached_delta_kb / memavailable_delta_kb / pgmajfault_delta are /proc/meminfo and /proc/vmstat
+# system-wide counters sampled around each round (round=all covers the whole mode, warm-up included).
+# They are NOT VmRSS and other processes perturb them; they are evidence, not a controlled variable.
+# bytes_read/throughput count successfully delivered bytes only; errors and timestamp races are separate columns.
+# min_us is a LatencySummary field; latency_xxh64 is XXH64(seed=shuffle_seed) over the uint64 nanosecond
+# sample vector in collection order, so a raw-sample identity travels with the aggregate row.
+# environment=WSL2-NON-DEVICE
+# store=/root/taktkv-data/exp1 block_size=262144 blocks=4096 qd=16 rounds=3 warm=0 shuffle_seed=0x54414b5456312020 mode=buffered kernel=Linux 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 generated_utc=2026-12-09T10:48:25Z
+timestamp_utc,mode,cache_state,round,blocks,qd,warm_passes,warm_errors,samples,errors,timestamp_races,bytes_read,elapsed_s,throughput_mib_s,iops,min_us,p50_us,p90_us,p99_us,p999_us,max_us,mean_us,cached_delta_kb,memavailable_delta_kb,pgmajfault_delta,backend_read_errors,backend_short_reads,latency_xxh64
+2026-12-09T10:48:26Z,buffered,cold,1,4096,16,0,0,4096,0,0,1073741824,0.640119,1599.702,6398.8,47.797,1455.839,2104.493,2660.993,3174.995,3686.046,1489.279,1047052,15828,1,0,0,0x9f92d4ca0dea8b12
+2026-12-09T10:48:27Z,buffered,cold,2,4096,16,0,0,4096,0,0,1073741824,0.602208,1700.408,6801.6,51.269,1326.617,1954.396,2570.243,3065.806,3580.234,1359.173,1047968,2188,0,0,0,0xc98181fa6d2b3f74
+2026-12-09T10:48:27Z,buffered,cold,3,4096,16,0,0,4096,0,0,1073741824,0.668639,1531.470,6125.9,51.985,1389.208,2046.379,3168.247,27487.029,28291.089,1532.104,1048924,1676,3,0,0,0x20daa1665ab3f86b
+2026-12-09T10:48:27Z,buffered,cold,all,4096,16,0,0,12288,0,0,3221225472,1.910966,1607.564,6430.3,47.797,1391.531,2038.975,2701.566,26761.939,28291.089,1460.185,894044,26892,4,0,0,0x4e9729986b34762f

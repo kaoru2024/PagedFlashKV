@@ -1,0 +1,16 @@
+# TaktKV experiment 3: compute/IO overlap versus lookahead depth
+# comp_ms is N GEMMs alone, io_ms is the saturated per-block I/O period times N,
+# actual_ms is the interleaved restore+GEMM loop. overlap_pct comes from
+# taktkv::timing::compute_overlap_report(), which clamps it to [0,100].
+# speedup is the measured T_actual(k=0)/T_actual(k); impossible=yes means the
+# measurement beat physics and must be treated as timer noise, not as masking.
+preset,k,blocks,comp_ms,io_ms,actual_ms,overlap_pct,speedup_vs_k0,bottleneck,impossible,err
+small,0,64,34.542,40.421,75.632,0.0,1.000,io-bound,no,0
+small,1,64,34.542,40.421,50.367,71.2,1.502,io-bound,no,0
+small,2,64,34.542,40.421,48.406,76.9,1.562,io-bound,no,0
+medium,0,64,137.206,39.298,123.026,100.0,1.000,compute-bound,yes,0
+medium,1,64,137.206,39.298,86.317,100.0,1.425,compute-bound,yes,0
+medium,2,64,137.206,39.298,89.203,100.0,1.379,compute-bound,yes,0
+large,0,64,287.972,36.573,345.478,0.0,1.000,compute-bound,no,0
+large,1,64,287.972,36.573,288.089,99.7,1.199,compute-bound,no,0
+large,2,64,287.972,36.573,287.931,100.0,1.200,compute-bound,no,0

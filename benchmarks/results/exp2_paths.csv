@@ -1,0 +1,10 @@
+# TaktKV experiment 2: Path A (staging ring) vs Path B (cudaHostRegister)
+# One row per path. throughput is wall time of N restore_block calls plus drain.
+# cpu_memcpy_mibps is the single-thread copy Path A pays and Path B avoids.
+# registered_mib is how much of the host pool the driver accepted in one go.
+# rss_delta_kb is /proc/self/status VmRSS before and after that registration.
+path,k,blocks,threads,restore_mibps,restore_blocks_s,cpu_memcpy_mibps,err
+A,0,512,16,350.24,1400.9,51557.03,0
+A,2,512,16,386.00,1544.0,51557.03,0
+B,0,512,16,364.86,1459.4,51557.03,0
+B,2,512,16,384.50,1538.0,51557.03,0

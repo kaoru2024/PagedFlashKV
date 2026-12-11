@@ -1,0 +1,65 @@
+# PagedFlashKV CI - host-only (Phase 1) on ubuntu-22.04, no GPU.
+# The three presets are : "release" proves the benchmark build is
+# warning-clean, "asan" proves memory/UB correctness, "tsan" proves invariants I1-I6.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preset:
+    name: ${{ matrix.preset }}
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [release, asan, tsan]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build
+          # ubuntu-22.04 ships g++ 11.4, the exact compiler the contract targets; a newer
+          # gcc would test a different libstdc++ than the one the project is verified on.
+          g++ --version | head -n1
+          cmake --version | head -n1
+          # ThreadSanitizer needs a shadow region that the default high-entropy
+          # ASLR can refuse ("unexpected memory mapping"); this is the knob.
+          if [ "${{ matrix.preset }}" = "tsan" ]; then
+            sudo sysctl -w vm.mmap_rnd_bits=28
+          fi
+
+      - name: Configure
+        # ubuntu-22.04 has no liburing headers; pin the state so the build exercises the
+        # same code path a user without liburing gets.
+        run: cmake --preset ${{ matrix.preset }} -DPFKV_WITH_IO_URING=OFF
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }} --output-on-failure --no-tests=error
+
+      # GTEST_SKIP() exits 0, so ctest reports the O_DIRECT suite as passed and hides its
+      # output; surface the skip reason so an O_DIRECT-less container filesystem is visible.
+      - name: Print O_DIRECT probe skip reason
+        if: always()
+        run: |
+          f=build/${{ matrix.preset }}/Testing/Temporary/LastTest.log
+          [ -f "$f" ] && grep -hiE 'skip|direct_io|unsupported' "$f" | head -n 40 || true
+
+      - name: Upload ctest logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ctest-${{ matrix.preset }}
+          path: build/${{ matrix.preset }}/Testing/
+          if-no-files-found: warn

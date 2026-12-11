@@ -1,0 +1,6 @@
+# TaktKV experiment 4: open-loop replay of the Mooncake tool-agent trace
+# Latency is measured from each request's scheduled instant (coordinated-omission
+# free); speed compresses the trace timeline, which raises queue pressure.
+# unique_blocks is the dense rename count; the store must hold at least that many.
+requests,unique_blocks,slots,speed,restores,hit_ratio,offered_req_s,p50_ms,p99_ms,p999_ms,lag_violations,errors
+2000,21548,256,1.0,38193,0.288,237.2,4152.18,8001.74,8091.78,1999,0

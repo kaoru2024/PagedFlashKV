@@ -1,0 +1,5 @@
+# TaktKV checksum cost microbenchmark
+# gib_per_s is the single-thread in-tree XXH64 throughput on this CPU.
+# t_hash_4gib_s extrapolates to a 4 GiB (32K context, Llama-3-8B anchor) restore.
+bytes,block,repeats,gib_per_s,t_hash_4gib_s
+1073741824,262144,5,4.271,0.936

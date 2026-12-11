@@ -1,0 +1,5 @@
+# TaktKV experiment 5: vision-encoder feature cache (TensorRT, 2 contexts)
+# cached_ms is the request stream with a content-keyed feature cache; baseline_ms
+# re-encodes every request. speedup = baseline_ms / cached_ms.
+images,requests,capacity,hot,hot_fraction,hit_ratio,cached_ms,baseline_ms,speedup,encoded,evictions
+64,512,64,8,0.80,0.889,4.95,41.54,8.389,58,0

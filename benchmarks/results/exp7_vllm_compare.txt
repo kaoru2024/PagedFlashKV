@@ -1,0 +1,19 @@
+gpu_free=14575 MiB
+--- produce PagedFlashKV store ---
+
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]PFKV saved 256 blocks (24 layers) for 1-aae5d4
+=== c1 LMCache ===
+RESULT backend=lmcache tokens=4096 util=0.3 median_ms=107.7 samples=[249.5, 107.7, 76.0] first_token={21018, 15588}
+=== c1 PagedFlashKV ===
+RESULT backend=pfkv tokens=4096 util=0.3 median_ms=72.0 samples=[75.0, 70.3, 72.0] first_token={15588}
+=== c2 LMCache ===
+RESULT backend=lmcache tokens=4096 util=0.3 median_ms=71.1 samples=[73.4, 70.9, 71.1] first_token={21018}
+=== c2 PagedFlashKV ===
+RESULT backend=pfkv tokens=4096 util=0.3 median_ms=70.5 samples=[92.5, 68.7, 70.5] first_token={15588}
+=== c3 LMCache ===
+RESULT backend=lmcache tokens=4096 util=0.3 median_ms=70.9 samples=[74.3, 69.5, 70.9] first_token={21018}
+=== c3 PagedFlashKV ===
+RESULT backend=pfkv tokens=4096 util=0.3 median_ms=67.2 samples=[71.4, 67.2, 67.1] first_token={15588}
+=== recompute ===
+RESULT backend=pfkv tokens=4096 util=0.3 median_ms=176.2 samples=[175.8, 176.2, 179.9] first_token={15588}
+RESULT backend=pfkv tokens=4096 util=0.3 median_ms=175.6 samples=[177.8, 172.7, 175.6] first_token={15588}

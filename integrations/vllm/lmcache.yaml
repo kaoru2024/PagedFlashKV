@@ -1,0 +1,7 @@
+# LMCache configuration used by the comparison drivers.
+# local_disk points at a scratch directory; change it if you want a persistent tier.
+chunk_size: 256
+local_cpu: true
+max_local_cpu_size: 2.0
+local_disk: /tmp/lmcache_disk
+max_local_disk_size: 4.0
